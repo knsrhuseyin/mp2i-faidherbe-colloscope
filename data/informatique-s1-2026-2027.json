@@ -1,11 +1,11 @@
 {
-  "source": "Colles Informatiques semestre 1 — photo transmise le 28 novembre 2026",
+  "source": "Colles Informatiques semestre 1 — PDF colles-info.pdf et mail de M. Beline du 29 novembre 2026",
   "program": "Toutes les notions de C et OCaml au programme de MP2I ont été vues. Listes chaînées en C. Analyse d’algorithmes : terminaison, correction, complexité. Les algorithmes de tri n’ont pas encore été vus.",
-  "examiner": "Colleur à préciser",
+  "examiner": "M. Detrez",
   "room": null,
   "recomposed_from": [1, 7, 13, 15, 16],
   "groups": [
-    {"id": 18, "label": "G18 · Info", "members_raw": "Baudier Christian, Coyssi Valentin, Guilbert David, Akharaz Youcef"},
+    {"id": 18, "label": "G18 · Info", "members_raw": "Baudier Christian, Coyssi Valentin, Guilbert David, Akharaz Youssef"},
     {"id": 19, "label": "G19 · Info", "members_raw": "Grandvuinet Louis, Chmeiss Rami, Delannay Mathis"},
     {"id": 20, "label": "G20 · Info", "members_raw": "Rimbault Paul, Loubet Alexandre, Piganiol Guillaume"},
     {"id": 21, "label": "G21 · Info", "members_raw": "Parmentier Pierre, Pommeret Martin, Roisin Gabryel, Szablewski Joao"}
@@ -27,5 +27,7 @@
     {"date": "2027-01-11", "start": "09:00", "end": "10:00", "group": 19},
     {"date": "2027-01-11", "start": "10:00", "end": "11:00", "group": 20},
     {"date": "2027-01-11", "start": "11:00", "end": "12:00", "group": 21}
-  ]
+  ],
+  "tp_cancelled_dates": ["2026-11-30"],
+  "tp_resumes": "2027-01-18"
 }
