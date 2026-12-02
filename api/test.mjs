@@ -65,6 +65,7 @@ const session = await call("/api/admin/session", { headers: { authorization: `Be
 assert.deepEqual(await session.json(), { authenticated: true });
 
 const changed = structuredClone(initial.data);
+changed.groups[0].members_raw = "Élève fictif";
 changed.title = "Colloscope modifié pendant le test";
 changed.appearance = { default_theme: "sage", custom_themes: [], periods: [{ id: "noel", theme: "christmas", start: "2026-12-01", end: "2026-12-31", enabled: true }] };
 const saved = await call("/api/admin/colloscope", {
@@ -78,7 +79,10 @@ assert.equal(JSON.parse(database.colloscope.json).title, changed.title);
 
 assert.deepEqual(JSON.parse(database.colloscope.json).appearance, changed.appearance);
 const reread = await call("/api/colloscope");
-assert.deepEqual((await reread.json()).data.appearance, changed.appearance);
+const publicData = (await reread.json()).data;
+assert.deepEqual(publicData.appearance, changed.appearance);
+assert.ok(publicData.groups.every((group) => group.members_raw === ""));
+assert.deepEqual(publicData.slots, changed.slots);
 const legacy = structuredClone(changed); delete legacy.appearance;
 await call("/api/admin/colloscope", { method: "POST", headers: { authorization: `Bearer ${token}` }, body: JSON.stringify(legacy) });
 expectedUpdatedAt = database.colloscope.updated_at;

@@ -24,20 +24,16 @@ function selection() {
   el("confirmGroup").disabled = !selected;
   el("confirmGroup").textContent = selected ? `Choisir ${selected.label}` : "Choisir ce groupe";
   el("groupSelectionLabel").textContent = selected ? `Groupe ${selected.id}` : "À toi de choisir";
-  el("groupMembers").textContent =
-    selected?.members_raw ||
-    (selected
-      ? "Le planning et les rappels suivront ce groupe."
-      : "Sélectionne un groupe ci-dessus.");
+  el("groupMembers").textContent = selected
+    ? "Le planning et les rappels suivront ce groupe."
+    : "Sélectionne un groupe ci-dessus.";
 }
 function filter() {
   const query = normal(el("groupSearch").value.trim());
   let count = 0;
   for (const item of el("groupChoices").querySelectorAll("label")) {
     const group = groups.find((g) => String(g.id) === item.dataset.group);
-    item.hidden = !normal(`${group.label} groupe ${group.id} ${group.members_raw || ""}`).includes(
-      query,
-    );
+    item.hidden = !normal(`${group.label} groupe ${group.id}`).includes(query);
     if (!item.hidden) count++;
   }
   el("groupEmpty").hidden = count > 0;
@@ -60,10 +56,7 @@ function build() {
     input.checked = String(group.id) === draft;
     const face = document.createElement("span");
     face.textContent = group.label;
-    input.setAttribute(
-      "aria-label",
-      `Groupe ${group.id}${group.members_raw ? " : " + group.members_raw : ""}`,
-    );
+    input.setAttribute("aria-label", `Groupe ${group.id}`);
     label.append(input, face);
     fieldset.append(label);
   }

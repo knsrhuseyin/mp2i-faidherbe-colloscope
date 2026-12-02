@@ -328,8 +328,11 @@ async function handle(request, env) {
     return json(request, env, { name: "Colloscope API", ok: true });
   if (request.method === "GET" && url.pathname === "/health")
     return json(request, env, { ok: true });
-  if (request.method === "GET" && url.pathname === "/api/colloscope")
-    return json(request, env, await readCurrentData(env));
+  if (request.method === "GET" && url.pathname === "/api/colloscope") {
+    const { data, updated_at } = await readCurrentData(env);
+    const groups = data.groups.map((group) => ({ ...group, members_raw: "" }));
+    return json(request, env, { data: { ...data, groups }, updated_at });
+  }
   if (request.method === "GET" && url.pathname === "/api/admin/session")
     return json(request, env, { authenticated: await tokenIsValid(request, env) });
 

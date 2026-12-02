@@ -130,7 +130,7 @@ test("one current page, browser history, reminder controls and persistent group 
   expect(errors).toEqual([]);
   await page.screenshot({ path: `/tmp/collo-rappels-${info.project.name}.png`, fullPage: true });
 });
-test("first group selection, searching by name, keyboard and theme-aware grid", async ({
+test("first group selection, searching by number, keyboard and theme-aware grid", async ({
   page,
 }, info) => {
   const { errors } = await mount(page, { saved: false, theme: "indigo" });
@@ -141,11 +141,12 @@ test("first group selection, searching by name, keyboard and theme-aware grid", 
   await expect(page.locator("#groupDialog")).toBeVisible();
   await page.locator("#groupSearch").fill("zzzznothing");
   await expect(page.locator("#groupEmpty")).toBeVisible();
-  await page.locator("#groupSearch").fill("Grandvuinet");
+  await page.locator("#groupSearch").fill("G14");
   await expect(page.locator(".group-choice:visible")).toHaveCount(1);
-  await page.locator('input[name="collo-group"][value="1"]').check();
-  await expect(page.locator("#groupMembers")).toContainText("Grandvuinet");
+  await page.locator('input[name="collo-group"][value="14"]').check();
+  await expect(page.locator("#groupMembers")).toContainText("Le planning et les rappels");
   await page.locator("#groupSearch").fill("");
+  await page.locator('input[name="collo-group"][value="1"]').check();
   await page.locator('input[name="collo-group"][value="1"]').focus();
   await page.keyboard.press("ArrowRight");
   await expect(page.locator('input[name="collo-group"][value="2"]')).toBeChecked();

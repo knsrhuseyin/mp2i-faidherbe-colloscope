@@ -5,10 +5,10 @@
   "room": null,
   "recomposed_from": [1, 7, 13, 15, 16],
   "groups": [
-    {"id": 18, "label": "G18 · Info", "members_raw": "Baudier Christian, Coyssi Valentin, Guilbert David, Akharaz Youssef"},
-    {"id": 19, "label": "G19 · Info", "members_raw": "Grandvuinet Louis, Chmeiss Rami, Delannay Mathis"},
-    {"id": 20, "label": "G20 · Info", "members_raw": "Rimbault Paul, Loubet Alexandre, Piganiol Guillaume"},
-    {"id": 21, "label": "G21 · Info", "members_raw": "Parmentier Pierre, Pommeret Martin, Roisin Gabryel, Szablewski Joao"}
+    {"id": 18, "label": "G18 · Info", "members_raw": ""},
+    {"id": 19, "label": "G19 · Info", "members_raw": ""},
+    {"id": 20, "label": "G20 · Info", "members_raw": ""},
+    {"id": 21, "label": "G21 · Info", "members_raw": ""}
   ],
   "sessions": [
     {"date": "2026-12-07", "start": "08:00", "end": "09:00", "group": 3},
