@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { readFileSync } from "node:fs";
 import worker from "./src/index.js";
+import DEFAULT from "./src/default-data.js";
 import {
   analyticsQuery,
   analyticsRange,
@@ -198,6 +199,15 @@ assert.equal(
   200,
 );
 assert.equal(db.prepare("SELECT count(*) n FROM colloscope_data").get().n, 0);
+const privatePlanning = structuredClone(DEFAULT);
+privatePlanning.groups[0].members_raw = "Fixture private student";
+db.prepare("INSERT INTO colloscope_data (id,json,updated_at) VALUES (1,?,?)").run(
+  JSON.stringify(privatePlanning),
+  "2026-12-09T00:00:00Z",
+);
+const publicPlanning = await (await call("/api/colloscope")).json();
+assert.ok(publicPlanning.data.groups.every((group) => group.members_raw === ""));
+assert.equal(JSON.stringify(publicPlanning).includes("Fixture private student"), false);
 console.log(
   "Analytics verified: host/site isolation, encryption, safe errors and bounds, atomic credential validation, cache and stale fallback, authenticated reads, origin checks, period bounds and untouched planning.",
 );
