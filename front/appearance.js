@@ -12,7 +12,7 @@ import {
   parisDate,
 } from "./theme-core.mjs";
 import { themeIconSvg, themeFaviconSvg } from "./icon-art.mjs";
-import { iconPath, ICON_VERSION } from "./manifest-core.mjs";
+import { iconPath } from "./manifest-core.mjs";
 export { normaliseAppearance };
 const $ = (s) => document.querySelector(s);
 const copy = (v) => JSON.parse(JSON.stringify(v));
@@ -36,10 +36,7 @@ function updateIcons(theme) {
     favicon.href = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(themeFaviconSvg(theme));
   const apple = document.querySelector('link[rel="apple-touch-icon"]');
   if (apple) apple.href = new URL(iconPath(theme), document.baseURI).href;
-  const manifest = document.querySelector('link[rel="manifest"]');
-  if (manifest)
-    manifest.href =
-      "./manifest.webmanifest?v=" + ICON_VERSION + "&theme=" + encodeURIComponent(theme.id);
+  // Keep the installed manifest URL stable; its server response follows the published theme.
   const brand = document.querySelector(".brand-mark");
   if (brand)
     brand.innerHTML = `<img src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}" alt="HX1 · 67">`;

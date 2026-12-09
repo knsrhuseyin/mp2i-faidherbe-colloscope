@@ -61,6 +61,24 @@ async function mount(page, { saved = true, theme = "midnight", hash = "" } = {})
   await expect(page.locator("#groupOpen")).toBeEnabled();
   return { errors, subscriptions };
 }
+test("theme changes keep the installed manifest URL stable", async ({ page }) => {
+  const { errors } = await mount(page);
+  const manifest = page.locator('link[rel="manifest"]');
+  const originalHref = await manifest.getAttribute("href");
+  expect(originalHref).toBe("./manifest.webmanifest");
+  for (const theme of ["christmas", "midnight"]) {
+    await page.evaluate(async (theme) => {
+      const { setAppearance } = await import("/appearance.js");
+      setAppearance({ default_theme: theme, custom_themes: [], periods: [] });
+    }, theme);
+    await expect(manifest).toHaveAttribute("href", originalHref);
+    await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute(
+      "href",
+      new RegExp(`/icons/themes/${theme}-192\\.png`),
+    );
+  }
+  expect(errors).toEqual([]);
+});
 const desktop = ".desktop-page[data-page=planning]";
 const nav = (mobile, page) =>
   mobile

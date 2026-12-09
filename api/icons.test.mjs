@@ -33,6 +33,12 @@ const originalFetch=globalThis.fetch;
 globalThis.fetch=async()=>new Response(JSON.stringify({data:{appearance:{default_theme:'christmas',custom_themes:[],periods:[]}}}),{headers:{'content-type':'application/json'}});
 const response=await manifest({request:new Request(origin+'/manifest.webmanifest'),env:{}});
 assert.equal(response.headers.get('cache-control'),'no-store');assert.ok((await response.json()).icons[0].src.includes('/christmas-192.png'));
+// Old installations may retain query parameters: the published theme still wins.
+const legacy=await (await manifest({request:new Request(origin+'/manifest.webmanifest?v=old&theme=midnight'),env:{}})).json();
+assert.equal(legacy.id,origin+'/');assert.ok(legacy.icons[0].src.includes('/christmas-192.png'));
+globalThis.fetch=async()=>new Response(JSON.stringify({data:{appearance:{default_theme:'midnight',custom_themes:[],periods:[]}}}));
+const updated=await (await manifest({request:new Request(origin+'/manifest.webmanifest'),env:{}})).json();
+assert.equal(updated.id,legacy.id);assert.ok(updated.icons[0].src.includes('/midnight-192.png'));
 globalThis.fetch=async()=>{throw new Error('Offline')};
 assert.ok((await (await manifest({request:new Request(origin+'/manifest.webmanifest'),env:{}})).json()).icons[0].src.includes('/midnight-192.png'));
 globalThis.fetch=originalFetch;
