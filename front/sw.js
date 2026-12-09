@@ -3,7 +3,7 @@
  * Les appels API et le catalogue privé ne sont jamais ajoutés à ce cache.
  */
 // Cache only the app shell. Never cache API calls or admin responses.
-const CACHE = "collo-shell-v18";
+const CACHE = "collo-shell-v19-analytics";
 const SHELL = [
   "./",
   "./index.html",
@@ -18,6 +18,8 @@ const SHELL = [
   "./api-client.mjs",
   "./dom.mjs",
   "./admin.mjs",
+  "./admin-analytics.mjs",
+  "./admin-analytics.css",
   "./planning-model.mjs",
   "./appearance.js",
   "./icon-art.mjs",

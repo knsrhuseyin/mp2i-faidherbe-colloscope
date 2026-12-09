@@ -19,6 +19,7 @@
     <link rel="stylesheet" href="./appearance.css" />
     <link rel="stylesheet" href="./documents.css" />
     <link rel="stylesheet" href="./navigation.css" />
+    <link rel="stylesheet" href="./admin-analytics.css" />
   </head>
   <body>
     <div class="season-scene" aria-hidden="true"></div>
@@ -363,15 +364,17 @@
         <div class="admin-head">
           <div>
             <div class="eyebrow">Administration</div>
-            <h2>Modifier le colloscope</h2>
-            <p>Les changements ne deviennent publics qu’après « Enregistrer ».</p>
+            <h2 id="adminWorkspaceTitle">Modifier le colloscope</h2>
+            <p id="adminWorkspaceDescription">
+              Les changements ne deviennent publics qu’après « Enregistrer ».
+            </p>
           </div>
           <button class="close-button inline" data-admin-close type="button" aria-label="Fermer">
             ×
           </button>
         </div>
         <div class="admin-actions">
-          <label class="file-button"
+          <label class="file-button" id="importPlanningButton"
             >Importer un JSON<input id="jsonFile" type="file" accept="application/json,.json"
           /></label>
           <button class="secondary" id="exportJson" type="button">Exporter</button>
@@ -381,6 +384,7 @@
           <button class="admin-tab active" data-admin-tab="slots" type="button">Créneaux</button>
           <button class="admin-tab" data-admin-tab="weeks" type="button">Semaines</button>
           <button class="admin-tab" data-admin-tab="appearance" type="button">Apparence</button>
+          <button class="admin-tab" data-admin-tab="analytics" type="button">Statistiques</button>
         </div>
 
         <div class="admin-panel" id="slotsPanel">
@@ -405,6 +409,150 @@
         </div>
 
         <div class="admin-panel hidden" id="appearancePanel"></div>
+        <section class="admin-panel hidden" id="analyticsPanel" aria-labelledby="analyticsTitle">
+          <div class="analytics-heading">
+            <div>
+              <div class="eyebrow">Fréquentation · Cloudflare</div>
+              <h3 id="analyticsTitle">Collo, en chiffres.</h3>
+              <p>Les accès mesurés sur mp2i-faidherbe.pages.dev.</p>
+            </div>
+            <a
+              class="analytics-external"
+              href="https://dash.cloudflare.com/46074ba519523ccc3e3f434b48ed26dd/web-analytics"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Ouvrir Cloudflare</a
+            >
+          </div>
+          <div class="analytics-toolbar">
+            <label class="field"
+              ><span>Période</span
+              ><select id="analyticsDays">
+                <option value="1">Aujourd’hui (UTC)</option>
+                <option value="7" selected>7 derniers jours</option>
+                <option value="30">30 derniers jours</option>
+              </select></label
+            ><button class="secondary" id="analyticsRefresh" type="button">Actualiser</button>
+          </div>
+          <p id="analyticsNotice" class="analytics-notice" role="status" aria-live="polite"></p>
+          <p id="analyticsEmpty" class="analytics-empty" hidden>
+            Aucun relevé enregistré pour cette période. Configure la connexion Cloudflare ci-dessous
+            pour le charger.
+          </p>
+          <div id="analyticsData" hidden>
+            <div class="analytics-metrics">
+              <article>
+                <span>Visites</span><strong id="analyticsVisits">—</strong
+                ><small>Accès directs ou depuis un autre site</small>
+              </article>
+              <article>
+                <span>Pages vues</span><strong id="analyticsViews">—</strong
+                ><small>Chargements mesurés par Cloudflare</small>
+              </article>
+              <article>
+                <span>Visites / jour</span><strong id="analyticsAverage">—</strong
+                ><small>Moyenne sur la période choisie</small>
+              </article>
+              <article>
+                <span>Pages / visite</span><strong id="analyticsRatio">—</strong
+                ><small>Pages vues divisées par les visites</small>
+              </article>
+            </div>
+            <section class="analytics-card">
+              <div class="analytics-chart-heading">
+                <h4>Les visites, jour après jour</h4>
+                <span id="analyticsRange"></span>
+              </div>
+              <div id="analyticsChart" class="analytics-chart" role="img"></div>
+              <details class="analytics-daily">
+                <summary>Voir les chiffres par jour</summary>
+                <div class="analytics-table-scroll">
+                  <table>
+                    <caption class="sr-only">
+                      Fréquentation quotidienne en UTC
+                    </caption>
+                    <thead>
+                      <tr>
+                        <th>Date</th>
+                        <th>Visites</th>
+                        <th>Pages vues</th>
+                      </tr>
+                    </thead>
+                    <tbody id="analyticsDailyBody"></tbody>
+                  </table>
+                </div>
+              </details>
+            </section>
+            <div class="analytics-ranks">
+              <section class="analytics-card">
+                <h4>Pays</h4>
+                <p>Principaux pays · pages vues</p>
+                <ol id="analyticsCountries"></ol>
+              </section>
+              <section class="analytics-card">
+                <h4>Navigateurs</h4>
+                <p>Principaux navigateurs · pages vues</p>
+                <ol id="analyticsBrowsers"></ol>
+              </section>
+              <section class="analytics-card">
+                <h4>Appareils</h4>
+                <p>Types d’appareil · pages vues</p>
+                <ol id="analyticsDevices"></ol>
+              </section>
+            </div>
+            <p id="analyticsUpdated" class="analytics-updated"></p>
+            <p class="analytics-definition">
+              Une visite n’est pas une personne unique. Ces mesures peuvent être estimées et manquer
+              certains accès, par exemple si le navigateur bloque la mesure. La journée en cours est
+              partielle.
+              <a
+                href="https://developers.cloudflare.com/web-analytics/data-metrics/high-level-metrics/"
+                target="_blank"
+                rel="noopener noreferrer"
+                >Comprendre les chiffres</a
+              >
+            </p>
+          </div>
+          <details class="analytics-settings">
+            <summary>Connexion et actualisation automatique</summary>
+            <p id="analyticsConnectionStatus"></p>
+            <p>
+              Crée un jeton Cloudflare avec le droit
+              <strong>Compte → Account Analytics → Read</strong>, limité au compte de Collo. Les
+              relevés seront actualisés à l’ouverture de cet onglet, au maximum toutes les 5
+              minutes.
+            </p>
+            <a
+              href="https://dash.cloudflare.com/profile/api-tokens"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Créer un jeton de lecture dans Cloudflare</a
+            >
+            <form id="analyticsTokenForm">
+              <label class="field"
+                ><span>Jeton de lecture Cloudflare</span
+                ><input
+                  id="analyticsToken"
+                  type="password"
+                  autocomplete="off"
+                  autocapitalize="none"
+                  spellcheck="false"
+                  maxlength="200"
+                  required
+                  placeholder="Saisir pour connecter ou remplacer"
+              /></label>
+              <p>Le jeton est chiffré côté serveur et n’est jamais réaffiché.</p>
+              <div class="analytics-token-actions">
+                <button class="primary" id="analyticsSaveToken" type="submit">
+                  Vérifier et connecter</button
+                ><button class="secondary" id="analyticsRemoveToken" type="button" hidden>
+                  Déconnecter l’actualisation
+                </button>
+              </div>
+            </form>
+            <p id="analyticsTokenStatus" role="status" aria-live="polite"></p>
+          </details>
+        </section>
         <p class="form-error save-error" id="saveError" role="alert"></p>
         <div class="admin-footer">
           <button class="secondary" data-admin-close type="button">Annuler</button>
