@@ -18,6 +18,8 @@ const SHELL = [
   "./api-client.mjs",
   "./dom.mjs",
   "./admin.mjs",
+  "./admin-analytics.mjs",
+  "./admin-analytics.css",
   "./planning-model.mjs",
   "./appearance.js",
   "./icon-art.mjs",

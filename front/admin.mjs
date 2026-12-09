@@ -2,6 +2,7 @@
  * Éditeur administrateur : brouillon local, créneaux, semaines et import/export JSON.
  * La publication passe par l’API ; fermer l’éditeur abandonne le brouillon courant.
  */
+import { initAdminAnalytics } from "./admin-analytics.mjs";
 import { api, ADMIN_TOKEN_KEY } from "./api-client.mjs";
 import { $, $$, escapeHtml } from "./dom.mjs";
 import {
@@ -19,7 +20,9 @@ export function initAdmin({ getData, getUpdatedAt, onSaved }) {
   let adminDraft = null,
     editingSlot = null,
     draftVersion = null;
+  const analytics = initAdminAnalytics({ onUnauthorized: showLogin });
   function showLogin() {
+    analytics.clear();
     $("#adminLogin").classList.remove("hidden");
     $("#adminApp").classList.add("hidden");
     $("#loginError").textContent = "";
@@ -36,6 +39,7 @@ export function initAdmin({ getData, getUpdatedAt, onSaved }) {
     renderSlotList();
     renderWeekEditor();
     renderAppearanceEditor(adminDraft.appearance);
+    if (!$("#analyticsPanel").classList.contains("hidden")) analytics.open();
   }
 
   async function openAdmin() {
@@ -50,6 +54,7 @@ export function initAdmin({ getData, getUpdatedAt, onSaved }) {
   }
 
   function closeAdmin() {
+    analytics.clear();
     adminDraft = null;
     $("#adminDialog").close();
   }
@@ -239,6 +244,21 @@ export function initAdmin({ getData, getUpdatedAt, onSaved }) {
       $("#slotsPanel").classList.toggle("hidden", button.dataset.adminTab !== "slots");
       $("#weeksPanel").classList.toggle("hidden", button.dataset.adminTab !== "weeks");
       $("#appearancePanel").classList.toggle("hidden", button.dataset.adminTab !== "appearance");
+      $("#analyticsPanel").classList.toggle("hidden", button.dataset.adminTab !== "analytics");
+      $("#saveAdmin").hidden = button.dataset.adminTab === "analytics";
+      const statistics = button.dataset.adminTab === "analytics";
+      $("#adminWorkspaceTitle").textContent = statistics
+        ? "Statistiques de Collo"
+        : "Modifier le colloscope";
+      $("#adminWorkspaceDescription").textContent = statistics
+        ? "La fréquentation mesurée par Cloudflare."
+        : "Les changements ne deviennent publics qu’après « Enregistrer ».";
+      $("#importPlanningButton").hidden = statistics;
+      $("#exportJson").hidden = statistics;
+      $("#adminApp .admin-footer [data-admin-close]").textContent = statistics
+        ? "Fermer"
+        : "Annuler";
+      if (button.dataset.adminTab === "analytics") analytics.open();
     }),
   );
   $("#jsonFile").addEventListener("change", async (event) => {

@@ -5,6 +5,12 @@
 import { pushRoute, dispatchReminders } from "./notifications.js";
 import { normaliseAppearance } from "../../front/theme-core.mjs";
 import { prepaDocuments } from "./prepa-documents.js";
+import {
+  getAnalytics,
+  configureAnalytics,
+  removeAnalyticsCredential,
+  AnalyticsError,
+} from "./analytics.js";
 import DEFAULT_DATA from "./default-data.js";
 
 const JSON_HEADERS = {
@@ -328,13 +334,57 @@ async function handle(request, env) {
     return json(request, env, { name: "Colloscope API", ok: true });
   if (request.method === "GET" && url.pathname === "/health")
     return json(request, env, { ok: true });
-  if (request.method === "GET" && url.pathname === "/api/colloscope") {
-    const { data, updated_at } = await readCurrentData(env);
-    const groups = data.groups.map((group) => ({ ...group, members_raw: "" }));
-    return json(request, env, { data: { ...data, groups }, updated_at });
-  }
+  if (request.method === "GET" && url.pathname === "/api/colloscope")
+    return json(request, env, await readCurrentData(env));
   if (request.method === "GET" && url.pathname === "/api/admin/session")
     return json(request, env, { authenticated: await tokenIsValid(request, env) });
+
+  if (url.pathname === "/api/admin/analytics") {
+    if (!(await tokenIsValid(request, env)))
+      return json(request, env, { error: "Session expirée" }, 401);
+    try {
+      if (request.method === "GET")
+        return json(
+          request,
+          env,
+          await getAnalytics(env, Number(url.searchParams.get("days") || 7)),
+        );
+      if (request.method === "POST") {
+        const origin = request.headers.get("origin");
+        if (!origin || !allowedOrigins(env).has(origin.replace(/\/$/, "")))
+          return json(request, env, { error: "Origine refusée" }, 403);
+        const raw = await request.text();
+        if (raw.length > 2048)
+          return json(request, env, { error: "Requête trop volumineuse" }, 413);
+        let input;
+        try {
+          input = JSON.parse(raw);
+        } catch {
+          return json(request, env, { error: "JSON invalide" }, 400);
+        }
+        return json(
+          request,
+          env,
+          input?.action === "remove"
+            ? await removeAnalyticsCredential(env)
+            : await configureAnalytics(env, input),
+        );
+      }
+      return json(request, env, { error: "Méthode refusée" }, 405);
+    } catch (error) {
+      return json(
+        request,
+        env,
+        {
+          error:
+            error instanceof AnalyticsError
+              ? error.message
+              : "Statistiques temporairement indisponibles.",
+        },
+        error instanceof AnalyticsError ? error.status : 503,
+      );
+    }
+  }
 
   if (request.method === "POST" && url.pathname === "/api/admin/login") {
     if (!env.ADMIN_PASSWORD || !env.SESSION_SECRET)
