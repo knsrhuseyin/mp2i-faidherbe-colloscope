@@ -87,7 +87,7 @@ let calls = 0;
 const upstream = async (url, options) => {
   calls++;
   assert.equal(url, "https://api.cloudflare.com/client/v4/graphql");
-  assert.equal(options.redirect, "error");
+  assert.equal(options.redirect, "manual");
   assert.equal(options.headers.authorization, "Bearer " + token);
   return Response.json(raw);
 };

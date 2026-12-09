@@ -112,7 +112,8 @@ export async function fetchAnalytics(token, days, fetchImpl = fetch, now = new D
   try {
     const response = await fetchImpl("https://api.cloudflare.com/client/v4/graphql", {
       method: "POST",
-      redirect: "error",
+      // Supported by the production compatibility date; reject 3xx below without following them.
+      redirect: "manual",
       signal: controller.signal,
       headers: { authorization: "Bearer " + token, "content-type": "application/json" },
       body: JSON.stringify({ query: analyticsQuery(days, now) }),
